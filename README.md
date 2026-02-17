@@ -149,4 +149,4 @@ Raw data (>10 GB): [Kaggle competition page](https://www.kaggle.com/competitions
 
 ---
 
-*Academic project — Université Paris Cité, Bioinformatics MD, 2025–2026.*
+*Academic project — UPC, Bioinformatics MD, 2025–2026.*
