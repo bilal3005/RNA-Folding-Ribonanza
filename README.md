@@ -200,8 +200,7 @@ plot_pred_vs_true(y_true, y_pred)
 from src.models.lstmconv import LstmPlusConv        # LSTM + Conv1D
 from src.models.transformer import TransformerModel # Transformer
 from src.models.transformer import build_simple_lstm # Keras baseline
-
----
+```
 
 ## 📚 References
 
