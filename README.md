@@ -130,13 +130,76 @@ Metrics computed on valid positions only (mask `y != 0`), predictions clipped to
 
 ---
 
-## 🚀 Installation
+## 🚀 Installation & Usage
 
-    git clone https://github.com/<username>/RNA-Folding-Ribonanza.git
-    cd RNA-Folding-Ribonanza
-    pip install -r requirements.txt
+### Setup
 
-Raw data (>10 GB): [Kaggle competition page](https://www.kaggle.com/competitions/stanford-ribonanza-rna-folding/data).
+```bash
+git clone https://github.com//RNA-Folding-Ribonanza.git
+cd RNA-Folding-Ribonanza
+pip install -r requirements.txt
+```
+
+### Get the Data
+
+Download from [Kaggle](https://www.kaggle.com/competitions/stanford-ribonanza-rna-folding/data) (~10 GB) and place in `data/`.
+
+### Running the Code
+
+**Step 1 — Preprocess**
+
+```python
+from src.preprocessing import filter_dataset, split_by_sequence
+import pandas as pd
+
+df = filter_dataset(pd.read_csv('data/train_data.csv'))
+df_train, df_val, df_test = split_by_sequence(df)
+# Save to CSV for later use
+```
+
+**Step 2 — Encode & Load**
+
+```python
+from src.dataset import process_dataframe_fast, split_X_Y, make_dataloaders
+
+tensors = process_dataframe_fast(df_train)
+X, Y = split_X_Y(tensors)
+train_loader, val_loader, test_loader = make_dataloaders(...)
+```
+
+**Step 3 — Train**
+
+```python
+from src.models.bilstm import BiLSTMOptim
+from src.metrics import masked_mse
+
+model = BiLSTMOptim().to(device)
+optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+
+for epoch in range(40):
+    for x, y in train_loader:
+        loss = masked_mse(model(x), y)
+        loss.backward()
+        optimizer.step()
+```
+
+**Step 4 — Evaluate**
+
+```python
+from src.metrics import compute_test_metrics
+from src.visualization import plot_pred_vs_true
+
+y_pred = torch.cat([model(x) for x, _ in test_loader])
+compute_test_metrics(y_pred, y_true)  # MSE, MAE, RMSE
+plot_pred_vs_true(y_true, y_pred)
+```
+
+### Try Other Models
+
+```python
+from src.models.lstmconv import LstmPlusConv        # LSTM + Conv1D
+from src.models.transformer import TransformerModel # Transformer
+from src.models.transformer import build_simple_lstm # Keras baseline
 
 ---
 
